@@ -1,24 +1,18 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Cache-Control" content="no-cache">
 <title>PoshanPlate Mess · Max-price copy</title>
+<link rel="stylesheet" href="main.css?v=12">
 <script>
-// Cache-bust: load the app and style with a fresh timestamp every visit, so a cached copy of an old build can never be served.
-(function () {
-  var t = Date.now();
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'main.css?t=' + t; document.head.appendChild(l);
-  window.addEventListener('DOMContentLoaded', function () {
-    var s = document.createElement('script'); s.src = 'main.js?t=' + t; document.body.appendChild(s);
-  });
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      try {
-        var ok = typeof window.POSHAN_BUILD === 'string' && window.POSHAN_BUILD.indexOf('mess-price build 11') === 0;
-        if (!ok && !sessionStorage.getItem('ppm-reload11')) { sessionStorage.setItem('ppm-reload11', '1'); location.reload(); }
-      } catch (e) { /* ignore */ }
-    }, 4000);
-  });
-})();
+// Self-refresh safeguard: if a stale main.js (an older build) loaded, reload once per session.
+// Files are versioned by ?v=N (not a timestamp), so repeat visits reuse the browser cache.
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    try {
+      var ok = typeof window.POSHAN_BUILD === 'string' && window.POSHAN_BUILD.indexOf('mess-price build 12') === 0;
+      if (!ok && !sessionStorage.getItem('ppm-reload12')) { sessionStorage.setItem('ppm-reload12', '1'); location.reload(); }
+    } catch (e) { /* ignore */ }
+  }, 4000);
+});
 </script>
 </head>
-<body><div id="root"></div></body></html>
+<body><div id="root"></div><script src="main.js?v=12" defer></script></body></html>
