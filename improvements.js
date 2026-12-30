@@ -45,9 +45,9 @@ function suggestSubs(k,serv){
 }
 function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
 
-var TABS=[["kitchen","Kitchen"],["costs","Costs"],["waste","Waste"],["monthly","Monthly"]];
+var TABS=[["kitchen","Kitchen"],["costs","Costs"],["waste","Waste"],["insights","Insights"],["monthly","Monthly"]];
 var activeTab="kitchen";
-if(["#kitchen","#costs","#waste","#monthly"].indexOf(location.hash)>=0)activeTab=location.hash.slice(1);
+if(["#kitchen","#costs","#waste","#insights","#monthly"].indexOf(location.hash)>=0)activeTab=location.hash.slice(1);
 
 var css=document.createElement("style");css.textContent=
 ".pp-tabs{flex-wrap:wrap}.pp-tabs button{flex:1 1 22%}"+
@@ -95,7 +95,7 @@ function addNavTabs(){
 if(!addNavTabs()){
  var tries=0,iv=setInterval(function(){if(addNavTabs()||++tries>40)clearInterval(iv);},250);
 }
-if(["#kitchen","#costs","#waste","#monthly","#improve"].indexOf(location.hash)>=0)panel.classList.add("open");
+if(["#kitchen","#costs","#waste","#insights","#monthly","#improve"].indexOf(location.hash)>=0)panel.classList.add("open");
 
 function render(){
  var lang=state.lang||"en",L=LANG[lang],serv=state.servings||200;
@@ -111,6 +111,7 @@ function render(){
  var titles={kitchen:["Kitchen","Recipe cards for cooks, with allergen tags and data badges."],
   costs:["Costs","Live ingredient prices and smart substitutions when something gets expensive or runs out."],
   waste:["Waste","How many plates to cook, and swaps students actually accept."],
+  insights:["Insights","Score sensitivity and data status — modelled, clearly labelled."],
   monthly:["Monthly report","One page for the college: nutrition, cost and waste."]};
 
  var body="";
@@ -151,6 +152,26 @@ function render(){
   '<h2>Acceptance-aware swaps</h2><div class="card"><p class="sub">Student rating below 3.0 = not suggested again. Popular dishes first.</p>'+
   DISHES.map(function(d){return '<div>'+d.name+' <input data-rating="'+d.id+'" type="number" min="0" max="5" step="0.1" value="'+state.ratings[d.id]+'"> ★</div>';}).join("")+
   '<p><b>Suggested swaps:</b> '+swaps.map(function(d){return d.name+" ("+state.ratings[d.id]+"★, "+fmt(dishCost(d))+")";}).join(" → ")+'</p></div>';
+ }
+
+ if(activeTab==="insights"){
+  var profiles=[["Students",16.6,8,10],["Women",15,10,9],["Active / iron priority",20,9,11]];
+  var weightSets=[["Equal",[1/3,1/3,1/3]],["Protein-first",[0.5,0.25,0.25]]];
+  var scales=[0.8,1.0,1.2];
+  function score(d,t,w){var r=[Math.min(1.2,d.nut.p/t[1]),Math.min(1.2,d.nut.fe/t[2]),Math.min(1.2,d.nut.f/t[3])];
+   var mean=r[0]*w[0]+r[1]*w[1]+r[2]*w[2];return Math.round((0.7*mean+0.3*Math.min.apply(null,r))*1000)/10;}
+  body='<h2>18-scenario sensitivity analysis</h2><div class="card"><p class="sub">3 profiles × 2 weight sets × 3 target scales (0.8, 1.0, 1.2). Score = 70% weighted mean + 30% weakest nutrient. Modelled, not measured. Prices affect cost only, never the score.</p>'+
+  '<table><tr><th>Profile</th><th>Weights</th>'+scales.map(function(x){return '<th>Targets ×'+x+'</th>';}).join("")+'</tr>'+
+  profiles.map(function(t){return weightSets.map(function(ws){return '<tr><td>'+t[0]+'</td><td>'+ws[0]+'</td>'+scales.map(function(sc){
+    var tt=[t[0],t[1]*sc,t[2]*sc,t[3]*sc];
+    var avg=DISHES.reduce(function(s,d){return s+score(d,tt,ws[1]);},0)/DISHES.length;
+    return '<td>'+avg.toFixed(1)+' / 100</td>';}).join("")+'</tr>';}).join("");}).join("")+
+  '</table></div>'+
+  '<h2>Data status</h2><div class="card">'+
+  '<p>Nutrition dataset: <b>'+DISHES.filter(function(d){return d.verified;}).length+' verified dishes</b> · '+DISHES.filter(function(d){return !d.verified;}).length+' estimates not yet verified.</p>'+
+  '<p>Market prices: manager-updated in Costs tab (dated snapshots are never labelled Live).</p>'+
+  '<p>Swap rule: same meal role, same veg status, same dish type — a dosa for a dosa. Gains below 3 points are not recommended.</p>'+
+  '<p class="sub">Modelled figures, clearly labelled. Demo data is separate from real pilot measurements; the pilot has not been conducted.</p></div>';
  }
  if(activeTab==="monthly"){
   body='<div class="card" id="pp-report"><h2>PoshanPlate Monthly Report</h2>'+
